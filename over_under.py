@@ -1,7 +1,13 @@
 import data_collection as dc
 import random
-n = 0
 ledger = [0,0]
+counter = 0
+def update_counter(reset=False):
+    global counter
+    if reset:
+        counter = 0
+        return
+    counter +=1
 def check_input(st):
     """Returns false if invalid input."""
     if  st.lower() == 'over' or  st.lower() == 'under':
@@ -35,6 +41,7 @@ def start_game(name, scope, stat):
     start_dict = dc.main(name)
     next_dict = dc.main(choose_player(),scope)
     update_ledger(start_dict,next_dict)
+    update_counter()
     for ledge in ledger:
         print(ledge)
     print(f"{name} averages {start_dict[stat]} {stat}. Is {next_dict['name']} over or under?")
@@ -47,22 +54,32 @@ def start_game(name, scope, stat):
         print(
         f"""correct!
 {next_dict['name']} averages {next_dict[stat]} {stat}.
+counter: {counter}
          """)
         start_game(next_dict['name'],scope,stat)
     else:
         print(
                 f"""incorrect!
                {next_dict['name']} averages {next_dict[stat]} {stat}.
+final score: {counter}
                  """)
- 
-def choose_player():
-    player_name = dc.random_player()
-    print(player_name)
+    update_counter(True)
+    play = input('Would you like to continue? (y/n)')
+    if play.lower() == 'y':
+        start_game(str(choose_player()),'season', str(get_stat()))
+    else: return
+def choose_player(n):
+    if n % 7:
+        player_name = dc.random_player() 
+    else:
+        player_name = 'AK Okereke'
+    # print(player_name)
     if  dc.check_player(player_name):
         return player_name
-        
     else: 
-        print('flopped')
-        choose_player() 
+        print(f'{player_name} flopped')
+        choose_player(2) 
     
-start_game(str(choose_player()),'season', str(get_stat()))
+# start_game(str(choose_player()),'season', str(get_stat()))
+# for n in range(36):
+#     print(choose_player(n))

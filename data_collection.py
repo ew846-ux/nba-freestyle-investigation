@@ -87,12 +87,10 @@ def main(name: str, scope: str = 'season'):
             'RPG': float(f'{reb / gp:.1f}'),
             'APG': float(f'{ast / gp:.1f}'),
         }
-    return stats_dict
+    if stats_dict: return stats_dict
 
 def check_player(player_name):
     """Return True if the named player has stats for the current season, else False."""
     if not main(player_name,'season'):
         return False
     return True
-sp = main('Spencer Jones')
-print(type(sp['PPG']))
