@@ -23,44 +23,8 @@ def pick_player(name):
     matches = players.find_players_by_full_name(name)
     if not matches:
         return None
-    if len(matches) == 1:
+    else:
         return matches[0]
-
-    print("\nMultiple players found:")
-    for i, p in enumerate(matches, start=1):
-        status = "active" if p["is_active"] else "retired"
-        print(f"  {i}. {p['full_name']} ({status})")
-    while True:
-        choice = input("Pick a number: ").strip()
-        if choice.isdigit() and 1 <= int(choice) <= len(matches):
-            return matches[int(choice) - 1]
-        print("Invalid choice, try again.")
-def check_player(player_name):
-    # player_id = dc.pick_player(player_name)
-    # if not dc.fetch_stats(player_id,'season'):
-    #     # print(f'{player_name} flopped')
-    #     return
-    # # if not dc.pick_player(player_name):
-    # #     return
-    # else:
-    #     return True
-    """Return True if the named player has stats for the current season, else False."""
-    matches = players.find_players_by_full_name(player_name)
-    if not matches:
-        return False
-    else: 
-        return True
-
-# def pick_scope():
-#     """Ask whether to use the current season or the whole career."""
-#     print("\nWhich stats do you want?")
-#     print(f"  1. Current season ({current_season_id()})")
-#     print("  2. Entire career")
-#     while True:
-#         choice = input("Pick 1 or 2: ").strip()
-#         if choice in ("1", "2"):
-#             return s if choice == "1" else "career"
-#         print("Invalid choice, try again.")
 
 
 def fetch_stats(player_id, scope):
@@ -93,12 +57,12 @@ def main(name: str, scope: str = 'season'):
     # name = input("Enter a player's name: ").strip()
     if not name:
         # print("No name entered.")
-        return "No name entered."
+        return 
 
     player = pick_player(name)
     if player is None:
         # print(f"No player found matching '{name}'.")
-        return f"No player found matching '{name}'."
+        return 
 
     # scope = pick_scope()
     try:
@@ -109,20 +73,14 @@ def main(name: str, scope: str = 'season'):
 
     if result is None:
         what = "current season" if scope == "season" else "career"
-        print(f"No {what} stats found for {player['full_name']}.")
+        # print(f"No {what} stats found for {player['full_name']}.")
         return
 
     label, gp, pts, reb, ast = result
     if gp == 0:
-        # print(f"{player['full_name']} has not played any games ({label}).")
-        return f"{player['full_name']} has not played any games ({label})."
-    
-    # print(f"\n{label} stats for {player['full_name']}:")
-    # print([
-    #     f"Points per game: {pts / gp:.1f}",
-    #     f"Rebounds per game: {reb / gp:.1f}",
-    #     f"Assists per game: {ast / gp:.1f}",
-    # ])
+
+        return 
+
     stats_dict = {
             'name': player['full_name'],
             'PPG': float(f'{pts / gp:.1f}'),
@@ -131,3 +89,10 @@ def main(name: str, scope: str = 'season'):
         }
     return stats_dict
 
+def check_player(player_name):
+    """Return True if the named player has stats for the current season, else False."""
+    if not main(player_name,'season'):
+        return False
+    return True
+sp = main('Spencer Jones')
+print(type(sp['PPG']))
