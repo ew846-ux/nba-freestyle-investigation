@@ -4,7 +4,12 @@ from datetime import date
 
 from nba_api.stats.static import players
 from nba_api.stats.endpoints import playercareerstats
+import random
 
+def random_player():
+    """Returns the full name of a random active NBA player"""
+    active = players.get_active_players()
+    return str(random.choice(active)['full_name'])
 
 def current_season_id():
     """NBA season string, e.g. 'Nov 2026' -> '2026-27'. Season starts in October."""
@@ -30,22 +35,36 @@ def pick_player(name):
         if choice.isdigit() and 1 <= int(choice) <= len(matches):
             return matches[int(choice) - 1]
         print("Invalid choice, try again.")
+def check_player(player_name):
+    # player_id = dc.pick_player(player_name)
+    # if not dc.fetch_stats(player_id,'season'):
+    #     # print(f'{player_name} flopped')
+    #     return
+    # # if not dc.pick_player(player_name):
+    # #     return
+    # else:
+    #     return True
+    """Return True if the named player has stats for the current season, else False."""
+    matches = players.find_players_by_full_name(player_name)
+    if not matches:
+        return False
+    else: 
+        return True
 
-
-def pick_scope():
-    """Ask whether to use the current season or the whole career."""
-    print("\nWhich stats do you want?")
-    print(f"  1. Current season ({current_season_id()})")
-    print("  2. Entire career")
-    while True:
-        choice = input("Pick 1 or 2: ").strip()
-        if choice in ("1", "2"):
-            return "season" if choice == "1" else "career"
-        print("Invalid choice, try again.")
+# def pick_scope():
+#     """Ask whether to use the current season or the whole career."""
+#     print("\nWhich stats do you want?")
+#     print(f"  1. Current season ({current_season_id()})")
+#     print("  2. Entire career")
+#     while True:
+#         choice = input("Pick 1 or 2: ").strip()
+#         if choice in ("1", "2"):
+#             return s if choice == "1" else "career"
+#         print("Invalid choice, try again.")
 
 
 def fetch_stats(player_id, scope):
-    """Return (label, games, points, rebounds, assists) or None if no data."""
+    """Return PPG, RPG, & APG; or None if no data."""
     stats = playercareerstats.PlayerCareerStats(
         player_id=player_id, per_mode36="Totals", timeout=30
     )
@@ -69,23 +88,23 @@ def fetch_stats(player_id, scope):
     return label, int(row["GP"]), int(row["PTS"]), int(row["REB"]), int(row["AST"])
 
 
-def main():
-    name = input("Enter a player's name: ").strip()
+def main(name: str, scope: str = 'season'):
+    """Returns dictionary with player's PPG, RPG, and APG."""
+    # name = input("Enter a player's name: ").strip()
     if not name:
-        print("No name entered.")
-        return
+        # print("No name entered.")
+        return "No name entered."
 
     player = pick_player(name)
     if player is None:
-        print(f"No player found matching '{name}'.")
-        return
+        # print(f"No player found matching '{name}'.")
+        return f"No player found matching '{name}'."
 
-    scope = pick_scope()
-
+    # scope = pick_scope()
     try:
         result = fetch_stats(player["id"], scope)
     except Exception as e:
-        print(f"Could not fetch stats (NBA API may be blocking or timing out): {e}")
+        print(f"Could not fetch stats: {e}")
         return
 
     if result is None:
@@ -95,16 +114,20 @@ def main():
 
     label, gp, pts, reb, ast = result
     if gp == 0:
-        print(f"{player['full_name']} has not played any games ({label}).")
-        return
+        # print(f"{player['full_name']} has not played any games ({label}).")
+        return f"{player['full_name']} has not played any games ({label})."
+    
+    # print(f"\n{label} stats for {player['full_name']}:")
+    # print([
+    #     f"Points per game: {pts / gp:.1f}",
+    #     f"Rebounds per game: {reb / gp:.1f}",
+    #     f"Assists per game: {ast / gp:.1f}",
+    # ])
+    stats_dict = {
+            'name': player['full_name'],
+            'PPG': float(f'{pts / gp:.1f}'),
+            'RPG': float(f'{reb / gp:.1f}'),
+            'APG': float(f'{ast / gp:.1f}'),
+        }
+    return stats_dict
 
-    print(f"\n{label} stats for {player['full_name']}:")
-    print([
-        f"Points per game: {pts / gp:.1f}",
-        f"Rebounds per game: {reb / gp:.1f}",
-        f"Assists per game: {ast / gp:.1f}",
-    ])
-
-
-if __name__ == "__main__":
-    main()
