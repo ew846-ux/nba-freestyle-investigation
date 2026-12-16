@@ -1,4 +1,5 @@
 import data_collection as dc
+import leaderboard as lb
 import random
 ledger = [0,0]
 counter = 0
@@ -90,6 +91,26 @@ def choose_player():
         if dc.check_player(player_name):
             return player_name
 
+<<<<<<< Updated upstream
     raise RuntimeError("Unable to find a player with available stats.")
+=======
+    
+    #     if dc.check_player(player_name):
+    #         return player_name
+
+    # raise RuntimeError("Unable to find a player with available stats.")
+def main():
+    """Triggers start_game and replays game"""
+    while True:
+        scope = pick_scope()
+        score = start_game(scope, get_stat())
+        lb.save_score(score, scope.title())
+        lb.display_leaderboard()
+        replay = input("\nPlay again? (y/n): ").strip().lower()
+        while replay not in ("y", "n"):
+            replay = input("Please enter y or n: ").strip().lower()
+        if replay in ("n", "no"):
+            break
+>>>>>>> Stashed changes
 if __name__ == "__main__":
     start_game(choose_player(), "season", get_stat())
