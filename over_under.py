@@ -41,16 +41,17 @@ def start_game(name, scope, stat):
     start_dict = dc.main(name)
     next_dict = dc.main(choose_player(),scope)
     update_ledger(start_dict,next_dict)
-    update_counter()
-    for ledge in ledger:
-        print(ledge)
+   
+    # for ledge in ledger: uncomment to put in cheat mode
+    #     print(ledge)
     print(f"{name} averages {start_dict[stat]} {stat}. Is {next_dict['name']} over or under?")
-    choice = input('(Over / Under): ').strip()
+    choice = input('(Over / Under): ').strip().lower()
     while not check_input(choice):
-        choice = input('invalid response! please select "over" or "under" ')
+        choice = input('invalid response! please select "over" or "under" ').strip().lower()
     if not check_input(choice):
         start_game(name,scope,stat)
     if check_answer(choice,stat):
+        update_counter()
         print(
         f"""correct!
 {next_dict['name']} averages {next_dict[stat]} {stat}.
@@ -68,18 +69,27 @@ final score: {counter}
     if play.lower() == 'y':
         start_game(str(choose_player()),'season', str(get_stat()))
     else: return
-def choose_player(n):
-    if n % 7:
-        player_name = dc.random_player() 
-    else:
-        player_name = 'AK Okereke'
-    # print(player_name)
-    if  dc.check_player(player_name):
-        return player_name
-    else: 
-        print(f'{player_name} flopped')
-        choose_player(2) 
-    
-# start_game(str(choose_player()),'season', str(get_stat()))
-# for n in range(36):
-#     print(choose_player(n))
+# def choose_player():
+#     # if n % 7:
+#     #     player_name = dc.random_player() 
+#     # else:
+#     #     player_name = 'AK Okereke'
+#     # print(player_name)
+#     player_name = dc.random_player() 
+#     if  dc.check_player(player_name):
+#         return player_name
+#     else: 
+#         print(f'{player_name} flopped')
+#         choose_player() 
+def choose_player():
+    """Select a random active player with available statistics."""
+
+    for n in range(10):
+        player_name = dc.random_player()
+
+        if dc.check_player(player_name):
+            return player_name
+
+    raise RuntimeError("Unable to find a player with available stats.")
+if __name__ == "__main__":
+    start_game(choose_player(), "season", get_stat())
