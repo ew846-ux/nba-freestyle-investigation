@@ -1,4 +1,5 @@
 import data_collection as dc
+import leaderboard as lb
 import random
 
 def pick_scope():
@@ -90,7 +91,9 @@ def main():
     """Triggers start_game and replays game"""
     while True:
         scope = pick_scope()
-        start_game(scope, get_stat())
+        score = start_game(scope, get_stat())
+        lb.save_score(score, scope.title())
+        lb.display_leaderboard()
         replay = input("\nPlay again? (y/n): ").strip().lower()
         while replay not in ("y", "n"):
             replay = input("Please enter y or n: ").strip().lower()
