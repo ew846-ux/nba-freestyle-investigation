@@ -13,7 +13,7 @@ def save_score(score, mode):
         writer.writerow([score, mode])
 
 def display_leaderboard():
-    """Print  top five scores across season and career games."""
+    """Print top three scores across season and career games."""
     scores = []
     if scores_file.exists():
         with scores_file.open(newline="", encoding="utf-8") as file:
