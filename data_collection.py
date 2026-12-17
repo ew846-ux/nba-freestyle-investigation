@@ -12,14 +12,14 @@ def random_player():
     return str(random.choice(active)['full_name'])
 
 def current_season_id():
-    """NBA season string, e.g. 'Nov 2026' -> '2026-27'. Season starts in October."""
+    """Returns current NBA season id."""
     today = date.today()
     start = today.year if today.month >= 10 else today.year - 1
     return f"{start}-{str(start + 1)[-2:]}"
 
 
 def pick_player(name):
-    """Find a player by name; if several match, let the user choose."""
+    """Return the first player matching the provided name."""
     matches = players.find_players_by_full_name(name)
     if not matches:
         return None
@@ -28,7 +28,7 @@ def pick_player(name):
 
 
 def fetch_stats(player_id, scope):
-    """Return PPG, RPG, & APG; or None if no data."""
+    """Return PPG, RPG, & APG (None if no data)."""
     stats = playercareerstats.PlayerCareerStats(
         player_id=player_id, per_mode36="Totals", timeout=30
     )
@@ -54,17 +54,13 @@ def fetch_stats(player_id, scope):
 
 def main(name: str, scope: str = 'season'):
     """Returns dictionary with player's PPG, RPG, and APG."""
-    # name = input("Enter a player's name: ").strip()
     if not name:
-        # print("No name entered.")
         return 
 
     player = pick_player(name)
     if player is None:
-        # print(f"No player found matching '{name}'.")
         return 
-
-    # scope = pick_scope()
+    
     try:
         result = fetch_stats(player["id"], scope)
     except Exception as e:
@@ -72,8 +68,6 @@ def main(name: str, scope: str = 'season'):
         return
 
     if result is None:
-        what = "current season" if scope == "season" else "career"
-        # print(f"No {what} stats found for {player['full_name']}.")
         return
 
     label, gp, pts, reb, ast = result
@@ -89,8 +83,3 @@ def main(name: str, scope: str = 'season'):
         }
     if stats_dict: return stats_dict
 
-def check_player(player_name):
-    """Return True if the named player has stats for the current season, else False."""
-    if not main(player_name,'season'):
-        return False
-    return True
