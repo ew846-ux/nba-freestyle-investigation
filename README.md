@@ -30,6 +30,9 @@ conda activate nba-game
 python -m pip install -r requirements.txt
 ```
 
+**Environment variables**  
+No environment variables or local `.env` file  required.
+
 ## Run the game
 
 ```bash
