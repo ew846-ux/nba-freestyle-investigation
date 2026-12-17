@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+
+.env
+
+venv/
+.venv/
+
+.vscode/
+
+.DS_Store
+
+nba_scores.csv
