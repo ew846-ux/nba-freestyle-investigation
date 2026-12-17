@@ -23,6 +23,7 @@ def get_stat():
     return options[random.randint(0,2)]
 def check_answer(ch, first_stat, next_stat):
         """Checks if guess is correct / incorrect"""
+        ch = ch.strip().lower()
         if ch == 'over':
             if first_stat <= next_stat:
                 # print ('correct!')
